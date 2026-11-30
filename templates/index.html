@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eigenvalue and Eigenvector Calculator</title>
+  <meta
+    name="description"
+    content="Interactive Eigenvalue and Eigenvector Calculator powered by Python Flask and NumPy. Compute eigenvalues, eigenvectors, characteristic equations, and calculation steps for any square matrix."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#introduction" class="brand">
+        <span class="brand-badge">λ</span>
+        <span class="brand-text">
+          <strong>EigenCalc</strong>
+          <small>Flask + NumPy Studio</small>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        id="navToggle"
+        class="nav-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="navLinks" class="nav-links" aria-label="Primary navigation">
+        <a href="#introduction">Introduction</a>
+        <a href="#calculator">Calculator</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#formulas">Formulas</a>
+        <a href="#team">Team</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Project Introduction / Hero -->
+    <section id="introduction" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-content fade-in-up">
+          <div class="pill-badge">
+            <span class="dot"></span>
+            Linear Algebra Web Mini Project
+          </div>
+          <h1>
+            Eigenvalue and <span class="gradient-text">Eigenvector Calculator</span>
+          </h1>
+          <p class="hero-description">
+            An interactive mathematical dashboard for computing exact and numerical
+            eigenvalues (<strong>λ</strong>), unit eigenvectors (<strong>v</strong>),
+            characteristic polynomials, and step-by-step derivations for square matrices
+            of any dimension—from <strong>2×2</strong> and <strong>3×3</strong> to
+            <strong>5×5</strong> and beyond.
+          </p>
+          <div class="hero-actions">
+            <a href="#calculator" class="btn btn-primary">
+              <span>Launch Calculator</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <a href="#formulas" class="btn btn-ghost">Explore Formulas</a>
+          </div>
+          <div class="hero-highlights">
+            <div class="highlight-item">
+              <span class="highlight-value">N × N</span>
+              <span class="highlight-label">Any Square Size</span>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-value">NumPy</span>
+              <span class="highlight-label">LAPACK Precision</span>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-value">ℝ &amp; ℂ</span>
+              <span class="highlight-label">Real &amp; Complex Roots</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-card fade-in-up delay-1" aria-label="Eigenvalue visual preview">
+          <div class="preview-header">
+            <span class="window-dots"><i></i><i></i><i></i></span>
+            <span class="preview-title">Spectral Preview</span>
+          </div>
+          <div class="preview-body">
+            <div class="preview-eq">A<strong>v</strong> = λ<strong>v</strong></div>
+            <p class="preview-caption">
+              Eigenvectors keep their direction under linear transformation <em>A</em>;
+              eigenvalues measure their scaling factor.
+            </p>
+            <div class="preview-tags">
+              <span>Principal Component Analysis</span>
+              <span>Vibration Modes</span>
+              <span>Quantum Mechanics</span>
+              <span>Markov Chains</span>
+              <span>Stability Analysis</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calculator Dashboard -->
+    <section id="calculator" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Interactive Workspace</span>
+          <h2>Matrix Calculator Dashboard</h2>
+          <p>
+            Select a preset size or enter any custom square dimension, fill in your matrix,
+            and compute eigenvalues, eigenvectors, and characteristic steps instantly.
+          </p>
+        </div>
+
+        <div class="dashboard-card">
+          <!-- Size Controls -->
+          <div class="controls-bar">
+            <div class="size-presets" role="group" aria-label="Matrix size presets">
+              <span class="control-label">Matrix Size:</span>
+              <button type="button" class="size-btn active" data-size="2">2×2</button>
+              <button type="button" class="size-btn" data-size="3">3×3</button>
+              <button type="button" class="size-btn" data-size="4">4×4</button>
+              <button type="button" class="size-btn" data-size="5">5×5</button>
+              <button type="button" class="size-btn" data-size="6">6×6</button>
+            </div>
+
+            <div class="custom-size-group">
+              <label for="customSizeInput" class="control-label">Custom Size (N×N):</label>
+              <div class="custom-size-controls">
+                <input
+                  id="customSizeInput"
+                  type="number"
+                  min="2"
+                  max="20"
+                  value="2"
+                  aria-label="Custom square matrix dimension"
+                />
+                <button type="button" id="applySizeBtn" class="btn btn-secondary btn-sm">
+                  Set Size
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Matrix Status Bar -->
+          <div class="matrix-meta-bar">
+            <span id="matrixDimensionBadge" class="meta-pill">Active Matrix: 2 × 2</span>
+            <span id="exampleHintBadge" class="meta-hint">Tip: Use arrow keys to move between cells</span>
+          </div>
+
+          <!-- Dynamic Matrix Grid -->
+          <div class="matrix-stage">
+            <div class="matrix-scroll-wrapper">
+              <div class="matrix-bracket-box">
+                <div class="bracket bracket-left" aria-hidden="true"></div>
+                <div
+                  id="matrixGrid"
+                  class="matrix-grid"
+                  role="grid"
+                  aria-label="Square matrix input cells"
+                ></div>
+                <div class="bracket bracket-right" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Friendly Error / Status Alert -->
+          <div
+            id="errorAlert"
+            class="alert alert-error hidden"
+            role="alert"
+            aria-live="polite"
+          >
+            <div class="alert-icon" aria-hidden="true">!</div>
+            <div id="errorMessage" class="alert-text"></div>
+            <button
+              type="button"
+              id="dismissErrorBtn"
+              class="alert-close"
+              aria-label="Dismiss error message"
+            >
+              ×
+            </button>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            <button type="button" id="calculateBtn" class="btn btn-primary btn-lg">
+              <span class="btn-spinner hidden" id="calcSpinner" aria-hidden="true"></span>
+              <span id="calcBtnText">Calculate Eigenvalues and Eigenvectors</span>
+            </button>
+            <button type="button" id="exampleBtn" class="btn btn-secondary">
+              Example Matrix
+            </button>
+            <button type="button" id="clearBtn" class="btn btn-outline-danger">
+              Clear Matrix
+            </button>
+          </div>
+        </div>
+
+        <!-- Results Container -->
+        <div id="resultsSection" class="results-section hidden" aria-live="polite">
+          <!-- Summary Properties -->
+          <div class="metrics-grid" id="metricsGrid"></div>
+
+          <!-- Characteristic Equation Card -->
+          <div class="result-card char-eq-card">
+            <div class="result-card-header">
+              <div>
+                <span class="card-eyebrow">Characteristic Polynomial</span>
+                <h3>Characteristic Equation</h3>
+              </div>
+              <button type="button" id="copyCharEqBtn" class="btn btn-ghost btn-sm">
+                Copy Equation
+              </button>
+            </div>
+            <div id="charEqDisplay" class="char-eq-box"></div>
+          </div>
+
+          <!-- Eigenvalues & Eigenvectors Cards -->
+          <div class="result-card">
+            <div class="result-card-header">
+              <div>
+                <span class="card-eyebrow">Spectral Decomposition</span>
+                <h3>Eigenvalues &amp; Corresponding Eigenvectors</h3>
+              </div>
+              <span id="eigenCountBadge" class="meta-pill"></span>
+            </div>
+            <div id="eigenPairsGrid" class="eigen-pairs-grid"></div>
+          </div>
+
+          <!-- Calculation Steps -->
+          <div class="result-card">
+            <div class="result-card-header">
+              <div>
+                <span class="card-eyebrow">Step-by-Step Walkthrough</span>
+                <h3>Calculation Steps</h3>
+              </div>
+              <span class="meta-hint">Verified against NumPy residuals</span>
+            </div>
+            <div id="stepsContainer" class="steps-timeline"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">System Architecture</span>
+          <h2>How It Works</h2>
+          <p>
+            From dynamic grid entry in the browser to high-precision linear algebra in Python Flask and NumPy.
+          </p>
+        </div>
+
+        <div class="cards-grid cards-4">
+          <article class="info-card">
+            <div class="step-num">01</div>
+            <h3>Dynamic Matrix Input</h3>
+            <p>
+              Choose a preset dimension (2×2 to 6×6) or any custom N×N size. JavaScript
+              builds responsive input boxes with keyboard navigation and instant validation.
+            </p>
+          </article>
+
+          <article class="info-card">
+            <div class="step-num">02</div>
+            <h3>Flask REST API</h3>
+            <p>
+              Your matrix is sent asynchronously via <code>POST /api/calculate</code>. The Flask
+              backend checks squareness, numeric validity, and dimension constraints.
+            </p>
+          </article>
+
+          <article class="info-card">
+            <div class="step-num">03</div>
+            <h3>NumPy Eigen Solver</h3>
+            <p>
+              NumPy runs <code>linalg.eigh</code> for symmetric matrices and
+              <code>linalg.eig</code> for general matrices, plus <code>np.poly</code> for the
+              characteristic polynomial.
+            </p>
+          </article>
+
+          <article class="info-card">
+            <div class="step-num">04</div>
+            <h3>Verified Results</h3>
+            <p>
+              Every pair (λᵢ, <strong>v</strong>ᵢ) is normalized, verified via residual
+              ‖A<strong>v</strong>ᵢ − λᵢ<strong>v</strong>ᵢ‖₂, and rendered as clear result cards and steps.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mathematical Formula Section -->
+    <section id="formulas" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Theoretical Foundation</span>
+          <h2>Mathematical Formulas</h2>
+          <p>
+            Core linear algebra equations behind eigenvalue and eigenvector computation.
+          </p>
+        </div>
+
+        <div class="cards-grid cards-2">
+          <article class="formula-card">
+            <div class="formula-label">1. Fundamental Eigenvalue Equation</div>
+            <div class="formula-math">A<strong>v</strong> = λ<strong>v</strong></div>
+            <p>
+              For an <em>n×n</em> square matrix <em>A</em>, a non-zero vector <strong>v</strong>
+              is an eigenvector if multiplying by <em>A</em> only scales <strong>v</strong> by a
+              scalar eigenvalue λ.
+            </p>
+          </article>
+
+          <article class="formula-card">
+            <div class="formula-label">2. Homogeneous Linear System</div>
+            <div class="formula-math">(A − λI)<strong>v</strong> = <strong>0</strong></div>
+            <p>
+              Rearranging gives a homogeneous system where <em>I</em> is the <em>n×n</em> identity
+              matrix. Non-trivial vectors <strong>v</strong> ≠ <strong>0</strong> exist only when
+              (A − λI) is singular.
+            </p>
+          </article>
+
+          <article class="formula-card">
+            <div class="formula-label">3. Characteristic Equation</div>
+            <div class="formula-math">det(λI − A) = 0 &nbsp;|&nbsp; det(A − λI) = 0</div>
+            <p>
+              Expanding the determinant yields an <em>n</em>-th degree polynomial in λ whose
+              roots (in ℝ or ℂ) are the eigenvalues of matrix <em>A</em>.
+            </p>
+          </article>
+
+          <article class="formula-card">
+            <div class="formula-label">4. 2×2 Characteristic &amp; Invariant Laws</div>
+            <div class="formula-math">
+              λ² − tr(A)λ + det(A) = 0
+              <span class="formula-sub">Σ λᵢ = tr(A) &nbsp;&bull;&nbsp; Π λᵢ = det(A)</span>
+            </div>
+            <p>
+              The sum of all eigenvalues always equals the matrix trace, and their product
+              always equals the determinant—providing a built-in accuracy check.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Project Team Members Section -->
+    <section id="team" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Contributors</span>
+          <h2>Project Team Members</h2>
+          <p>
+            Click any team member name below to customize it for your project submission.
+            Changes are automatically saved in your browser.
+          </p>
+          <div class="team-toolbar">
+            <span id="teamSaveStatus" class="save-status">Ready to edit</span>
+            <button type="button" id="resetTeamBtn" class="btn btn-ghost btn-sm">
+              Reset Default Names
+            </button>
+          </div>
+        </div>
+
+        <div class="cards-grid cards-4" id="teamGrid">
+          <article class="team-card" data-member-index="0">
+            <div class="avatar-ring">M1</div>
+            <div class="editable-name-row">
+              <input
+                type="text"
+                class="team-name-input"
+                value="Team Member 1"
+                maxlength="40"
+                aria-label="Team Member 1 name"
+              />
+              <span class="edit-icon" title="Editable name" aria-hidden="true">✎</span>
+            </div>
+            <p class="team-role">Backend &amp; NumPy Engine</p>
+          </article>
+
+          <article class="team-card" data-member-index="1">
+            <div class="avatar-ring">M2</div>
+            <div class="editable-name-row">
+              <input
+                type="text"
+                class="team-name-input"
+                value="Team Member 2"
+                maxlength="40"
+                aria-label="Team Member 2 name"
+              />
+              <span class="edit-icon" title="Editable name" aria-hidden="true">✎</span>
+            </div>
+            <p class="team-role">Frontend UI &amp; Matrix Grid</p>
+          </article>
+
+          <article class="team-card" data-member-index="2">
+            <div class="avatar-ring">M3</div>
+            <div class="editable-name-row">
+              <input
+                type="text"
+                class="team-name-input"
+                value="Team Member 3"
+                maxlength="40"
+                aria-label="Team Member 3 name"
+              />
+              <span class="edit-icon" title="Editable name" aria-hidden="true">✎</span>
+            </div>
+            <p class="team-role">Mathematical Formulation</p>
+          </article>
+
+          <article class="team-card" data-member-index="3">
+            <div class="avatar-ring">M4</div>
+            <div class="editable-name-row">
+              <input
+                type="text"
+                class="team-name-input"
+                value="Team Member 4"
+                maxlength="40"
+                aria-label="Team Member 4 name"
+              />
+              <span class="edit-icon" title="Editable name" aria-hidden="true">✎</span>
+            </div>
+            <p class="team-role">Testing &amp; Documentation</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand">
+          <span class="brand-badge">λ</span>
+          <span class="brand-text">
+            <strong>Eigenvalue &amp; Eigenvector Calculator</strong>
+            <small>Interactive Linear Algebra Mini Project</small>
+          </span>
+        </div>
+        <p>
+          Built for fast, accurate spectral analysis of square matrices with clear
+          characteristic equations and step-by-step explanations.
+        </p>
+      </div>
+
+      <div class="footer-links">
+        <h4>Sections</h4>
+        <a href="#introduction">Introduction</a>
+        <a href="#calculator">Calculator</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#formulas">Mathematical Formulas</a>
+        <a href="#team">Team Members</a>
+      </div>
+
+      <div class="footer-stack">
+        <h4>Technology Stack</h4>
+        <div class="stack-badges">
+          <span>Python 3</span>
+          <span>Flask</span>
+          <span>NumPy</span>
+          <span>HTML5</span>
+          <span>CSS3</span>
+          <span>JavaScript</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <span>© 2026 Eigenvalue and Eigenvector Calculator Mini Project</span>
+      <span>Powered by Python Flask &amp; NumPy</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
